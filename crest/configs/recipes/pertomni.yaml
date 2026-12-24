@@ -1,0 +1,9 @@
+# @package _global_
+# PertOmni-style encoder as reported (tab:retrieval / tab:systema_main rows, pertomni_cv5_sK_s85):
+# the PertOmni-style encoder (model=pertomni) trained with CREST's objective and selection
+# (val/retrieval_top1, patience 15), with an epoch limit of 300 instead of 100.
+defaults:
+  - override /model: pertomni
+
+train:
+  max_epochs: 300

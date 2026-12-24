@@ -1,0 +1,9 @@
+# @package _global_
+# Weighted-MSE baseline (cv5_s{1..5}_wmse_s85, cv5_s1_wmse_s{86,87}): mse with the regression term weighted per
+# gene by DEG specificity (train.contrastive.pred_weighted).
+train:
+  early_stopping_monitor: val/logfc_pearson_mean
+  contrastive:
+    lambda_con: 0
+    lambda_pred: 1
+    pred_weighted: true

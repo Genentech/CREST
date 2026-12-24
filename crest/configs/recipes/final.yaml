@@ -1,0 +1,3 @@
+# @package _global_
+# Final CREST model (cv5_s{1..5}_final_s85, cv5_s1_final_s{86,87}): the base composition
+# itself, so this overlay is empty. Kept so `+recipes=final` names it explicitly.

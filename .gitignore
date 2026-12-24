@@ -1,0 +1,24 @@
+# Bulk inputs: built here by crest/data_prep/ (REPRODUCE.md, "Building the inputs"), plus the
+# data release's cell_line_context/; $CREST_SHARED_DATA defaults to it (activate.sh).
+inputs/
+
+# Model binaries (the models archive), not stored in git.
+models/**/*.ckpt
+
+# Run output ($CREST_EXP_ROOT defaults here). results/ is deliberately NOT ignored.
+experiments/
+
+# Embedding-geometry notebook outputs (report.ipynb / final_figures.ipynb, one directory per run set), at the
+# repository root only (not crest/embedding_geometry/).
+/embedding_geometry/
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# `pip install -e .` build artifacts
+*.egg-info/
+build/
+
+# Slurm logs (scripts/launch_train.sh creates it)
+logs/

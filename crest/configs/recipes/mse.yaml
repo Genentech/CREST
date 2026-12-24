@@ -1,0 +1,9 @@
+# @package _global_
+# Matched-backbone direct-regression baseline (cv5_s{1..5}_mse_s85, cv5_s1_mse_s{86,87}): the final model with the
+# InfoNCE term swapped for the regression term.
+train:
+  # Select on the all-gene validation Pearson; the top-20-DE-gene variant is too noisy to select on.
+  early_stopping_monitor: val/logfc_pearson_mean
+  contrastive:
+    lambda_con: 0
+    lambda_pred: 1

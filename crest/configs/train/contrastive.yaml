@@ -1,0 +1,30 @@
+# Contrastive (perturbation, context) <-> logFC co-embedding: z from the query encoder, z_lfc = W @ logFC
+# through an orthonormal-row projector W (Householder, PCA-initialized), trained with InfoNCE (Adam).
+seed: 42                       # RNG seed (the paper's runs use 85, 86, 87)
+
+contrastive:
+  init_log_t: 2.0              # initial log temperature of the InfoNCE loss (learned)
+  lambda_con: 1                # weight of the InfoNCE retrieval loss
+  lambda_pred: 0               # weight of the regression term MSE(W^T z, logFC); > 0 also logs
+                               # val/logfc_mse and val/logfc_pearson_cross_pert
+  pred_weighted: false         # weight the regression term per gene by DEG specificity, computed
+                               # from the training rows (Needles-in-the-Haystack; the wmse baseline)
+
+code_dim: 128                  # dimension r of z and z_lfc; must equal model.pathway_out_dim
+
+lr: 1e-3
+weight_decay: 0.0
+gradient_clip_val: 1.0
+max_epochs: 100                # a ceiling; early stopping ends training
+
+# Checkpoint selection (best.ckpt) and early stopping: val response-anchored retrieval@1 against 999
+# sampled negatives (maximized; a monitor whose name contains "loss" is minimized). ReduceLROnPlateau
+# on the same monitor halves the LR after early_stopping_patience // 3 epochs without improvement.
+early_stopping_monitor: val/retrieval_top1
+early_stopping_patience: 15
+lr_plateau_factor: 0.5
+checkpoint_dir: checkpoints/contrastive   # the run directory
+test_ckpt: null                # a checkpoint path: skip training, test it and export the test split (REPRODUCE.md)
+# Extra best-by-metric checkpoints (best_<metric>.ckpt), for comparing checkpoint-selection rules;
+# they never drive early stopping or best.ckpt. e.g. [val/pred_loss, val/logfc_pearson_mean]
+extra_checkpoint_monitors: []

@@ -1,0 +1,31 @@
+# @package _global_
+# CREST on the ExPert Fig. 2a single-cell benchmark: the final model's architecture and loss,
+# trained on per-(dataset, perturbation) meanlog profiles with per-dataset PCA control contexts
+# (crest.train_pseq). Fold-specific inputs (train.h5ad, contexts.npz, vocab.tsv, val/test cell lines,
+# run dir) are filled in by the pipeline stage `python -m crest.eval.expert_bench.train`.
+data:
+  perturbseq_paths: ???          # [<fold_dir>/train.h5ad]
+  compound_paths: null           # gene perturbations only
+  depmap_model_csv_path: null    # contexts are keyed by dataset name, not DepMap id
+  pseq_context_path: ???         # <fold_dir>/contexts.npz
+  batch_size: 1024
+model:
+  perturbation_vocab_file: ???   # <fold_dir>/vocab.tsv (the 1,157 benchmark classes)
+  pathway_out_dim: 2048          # = train.code_dim
+  cell_line_context_noise_std: 0.4
+train:
+  seed: 85
+  code_dim: 2048
+  lr: 1e-3
+  max_epochs: 150
+  early_stopping_monitor: val/retrieval_top1
+  early_stopping_patience: 150   # = max_epochs: no early stop; best.ckpt = best val/retrieval_top1
+  lr_plateau_factor: 0.5
+  lr_plateau_patience: 5
+# Post-training scoring of the fold's Fig. 2a groups (crest.eval.expert_bench.score); null fold = skip.
+pseq:
+  bench_config: null             # pipeline YAML
+  bench_set: []                  # its OmegaConf dotlist overrides
+  fold: null
+  draw: null                     # null = benchmark.draw
+  label: crest

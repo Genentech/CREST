@@ -1,0 +1,15 @@
+# CREST training config. The bare composition is the final model (the paper's headline model).
+#   python -m crest.train train.seed=85 train.checkpoint_dir=<run_dir>
+# Overlays (recipes/): +recipes=mse and +recipes=wmse (matched-backbone regression baselines),
+# +recipes=pertomni (the PertOmni-style encoder). +recipes=final is accepted and changes nothing.
+# Note the plural: +recipe=mse is not a config group, so Hydra adds an unused `recipe` key and you
+# train the final model. Cross-validation splits: +splits=cv5_s1 .. cv5_s5.
+defaults:
+  - data: lincs_crispr_compound_graded_v2
+  - model: crest_model
+  - train: contrastive
+  - _self_
+
+hydra:
+  run:
+    dir: ${train.checkpoint_dir}     # .hydra/ (composed config, overrides) and train.log go in the run dir

@@ -1,0 +1,129 @@
+# Install with:   pip install -e ".[all]"      (editable: the code reads data/ relative to the checkout)
+#
+# One package, `crest` (training, evaluation, baselines, the manuscript's analyses and table/figure builders),
+# plus the two vendored scorers under their own third-party names, `systema_eval` and `perturbench_eval`
+# (evaluation/). activate.sh's PYTHONPATH line (evaluation/ + the repo root) is the uninstalled equivalent.
+#
+# Dependencies are the third-party packages crest's tracked code imports; environment.yml pins the exact
+# environment the results came from. A packaging test in the development repository checks both directions.
+
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crest"
+version = "0.4.0"
+description = "CREST: Contrastive Metric Learning for Perturbation Modeling and Retrieval"
+readme = "README.md"
+license = "LicenseRef-Genentech-NonCommercial-1.0"
+license-files = ["LICENSE.txt", "evaluation/perturbench_eval/LICENSE",
+                 "crest/eval/expert_bench/_vendor/expert_data/LICENSE",
+                 "crest/eval/expert_bench/_vendor/expert_paper/LICENSE"]
+requires-python = ">=3.11"
+authors = [{name = "An Wang"}, {name = "David Richmond"}, {name = "Meena Subramanian"}, {name = "Alexander P. Wu"}]
+keywords = [
+    "perturbation-modeling",
+    "contrastive-learning",
+    "metric-learning",
+    "lincs-l1000",
+    "perturb-seq",
+    "drug-discovery",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# Imported at module scope somewhere on the train -> export -> score -> collate path.
+dependencies = [
+    "torch>=2.1",
+    "pytorch-lightning>=2.6",   # Trainer.test(weights_only=...)
+    "hydra-core>=1.3",
+    "omegaconf>=2.3",
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pandas>=2.0",
+    "pyarrow>=12",
+    "scikit-learn>=1.3",
+    "anndata>=0.10",
+    "h5py>=3.8",                # crest.data_prep: streams the LINCS Level-5 gctx (anndata needs it too)
+    "PyYAML>=6.0",
+    "rdkit>=2022.9",            # crest.chem: SMILES -> the training Morgan fingerprints
+]
+
+# Each extra is imported lazily, inside the one feature that needs it.
+[project.optional-dependencies]
+# crest/baselines/: classical (XGBoost) and TabICL tabular-foundation-model baselines
+baselines = ["xgboost>=2.0", "joblib>=1.3", "tabicl>=2.1"]
+# crest/baselines/latent_additive/: PerturBench's own LatentAdditive at the pinned commit (the code the
+# reported numbers were trained with; crest.baselines.latent_additive.upstream asserts the commit).
+latent-additive = [
+    "lightning>=2.6",
+    "perturbench @ git+https://github.com/altoslabs/perturbench@c84038bc1ea409aa54f3832cfa6f34f5059adf0c",
+]
+# crest/paper/ (figures), crest/gsea/ (encoder GSEA), crest/embedding_geometry/ (MoA UMAP; report.ipynb runs
+# UMAP through scanpy's sc.tl.umap, which pulls in umap-learn)
+figures = ["matplotlib>=3.8", "scanpy>=1.10", "gseapy>=1.1"]
+# crest/baselines/pertomni/llm_text.py: the PertOmni-style encoder's LLM text features (Qwen3 summaries/embeddings;
+# accelerate is not imported: transformers needs it to load with device_map=...)
+pertomni-features = ["transformers", "huggingface_hub", "accelerate"]
+# crest/eval/expert_bench/: the single-cell Perturb-seq benchmark (ExPert Fig. 2a); the vendored ExPert data code
+# downloads with requests and reports progress with tqdm
+expert-bench = ["requests>=2.31", "tqdm>=4.66"]
+# everything REPRODUCE.md runs except latent-additive (a git dependency) and pertomni-features (LLM text features)
+all = ["crest[baselines,figures,expert-bench]"]
+
+# Two import roots: crest/ (one namespaced package -- training, evaluation, baselines, analyses)
+# and the two vendored third-party scorers under evaluation/, which keep their own top-level names.
+# A literal list rather than `packages.find`, which cannot express "evaluation/X installs as X" and
+# would sweep data directories in as namespace packages. A packaging test in the development repository
+# asserts this list equals the package directories in the tree, so a new subpackage cannot be forgotten.
+[tool.setuptools]
+package-dir = {"" = ".", "systema_eval" = "evaluation/systema_eval", "perturbench_eval" = "evaluation/perturbench_eval"}
+packages = [
+    "crest",
+    # training: python -m crest.train
+    "crest.data",
+    "crest.data.sources",
+    "crest.losses",
+    "crest.metrics",
+    "crest.models",
+    # scoring and retrieval metrics
+    "crest.eval",
+    "crest.eval.atlas",
+    "crest.eval.baselines_knn",
+    "crest.eval.retrieval",
+    "crest.eval.expert_bench",
+    "crest.eval.expert_bench._vendor",
+    "crest.eval.expert_bench._vendor.expert_data",
+    "crest.eval.expert_bench._vendor.expert_paper",
+    "crest.eval.systema",
+    # baselines
+    "crest.baselines",
+    "crest.baselines.classical",
+    "crest.baselines.latent_additive",
+    "crest.baselines.pertomni",
+    "crest.baselines.tabicl",
+    # analyses and the manuscript's table/figure builders
+    "crest.gsea",
+    "crest.embedding_geometry",
+    "crest.phenocopy",
+    "crest.paper",
+    # building the bulk inputs from their public sources (REPRODUCE.md, "Building the inputs")
+    "crest.data_prep",
+    # vendored scorers (evaluation/README.md)
+    "systema_eval",
+    "systema_eval.metrics",
+    "perturbench_eval",
+]
+
+# Non-Python files the code reads relative to itself: the Hydra configs (crest.train's config_path="configs") and the
+# ExPert-benchmark gene panels next to its pipeline config (crest/configs/expert_bench/*.txt).
+[tool.setuptools.package-data]
+crest = ["configs/*.yaml", "configs/*/*.yaml", "configs/*/*.txt"]
+"crest.data_prep" = ["*.sh"]
+"crest.baselines.pertomni" = ["featurize.sh"]

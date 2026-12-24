@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use CREST, please cite the paper below."
+title: "CREST: Contrastive Metric Learning for Perturbation Modeling and Retrieval"
+type: software
+version: 0.4.0
+doi: 10.5281/zenodo.25362653
+license-url: "https://github.com/genentech/CREST/blob/main/LICENSE.txt"
+authors:
+  - family-names: Wang
+    given-names: An
+  - family-names: Richmond
+    given-names: David
+  - family-names: Subramanian
+    given-names: Meena
+  - family-names: Wu
+    given-names: Alexander P.
+preferred-citation:
+  type: article
+  title: "CREST: Contrastive Metric Learning for Perturbation Modeling and Retrieval"
+  authors:
+    - family-names: Wang
+      given-names: An
+    - family-names: Richmond
+      given-names: David
+    - family-names: Subramanian
+      given-names: Meena
+    - family-names: Wu
+      given-names: Alexander P.
+  journal: "arXiv preprint arXiv:2612.38195"
+  year: 2026
+  url: "https://arxiv.org/abs/2612.38195"

@@ -1,0 +1,18 @@
+# PertOmni-style (perturbation, context) encoder (app:pertomni; crest/baselines/pertomni/):
+#   z = ProjectionHead([cell-line text embedding ‖ GenePT + GO:BP text])               gene KO
+#   z = ProjectionHead([cell-line text embedding ‖ Morgan fingerprint ‖ dose])         compound
+# Replaces CRESTModel and the CCLE-PCA context; everything else (W, InfoNCE, data, selection) is CREST's.
+# Use it through +recipes=pertomni (the reported recipe) or model=pertomni.
+condition_encoder: pertomni
+
+# The 5,101-gene perturbation vocabulary; gene_features.npz rows are in this order.
+perturbation_vocab_file: data/perturbation_vocab.tsv
+
+# Directory with cell_text.npz and gene_features.npz (file layout: crest/baselines/pertomni/__init__.py).
+features_dir: ${oc.env:CREST_PERTOMNI_FEATURES,${data.shared_data}/pertomni}
+
+# Projection size of both heads; must equal train.code_dim (vary both together for the d ablation).
+pathway_out_dim: 128
+
+# Constant compound dose (µM) appended to the compound arm: every LINCS profile here is 10 µM / 24 h.
+dose_um: 10.0

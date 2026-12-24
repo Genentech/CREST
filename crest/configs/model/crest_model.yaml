@@ -1,0 +1,31 @@
+# CRESTModel: learned gene-token / Morgan-fingerprint perturbation encoders (L2-normalized), a CCLE
+# cell-line encoder, and a cross-attention conditioner whose output is the embedding z.
+condition_encoder: crest      # crest | pertomni (model/pertomni.yaml)
+
+# The 5,101-gene perturbation vocabulary (data/README.md). Row `index` is the learned-token
+# embedding row in every shipped checkpoint. Repo-relative; null keeps every knocked-out gene.
+perturbation_vocab_file: data/perturbation_vocab.tsv
+
+# Compound encoder: a BatchNorm MLP on the Morgan fingerprint.
+compound_hidden_dims: [4096, 2048]
+
+# Width of the perturbation embedding and of z; must equal train.code_dim.
+pathway_out_dim: 128
+
+# Cell-line encoder: an MLP on the CCLE PCA context.
+cell_line_hidden_dims: [256, 128]
+cell_line_output_dim: 128
+cell_line_dropout: 0.1
+
+# Cross-attention conditioner: the perturbation embedding attends over the cell-line context split
+# into tokens; the result is added back through a zero-initialized gate.
+mid_cross_attn_tokens: 64     # number of cell-context tokens
+mid_cross_attn_heads: 4       # attention heads
+
+# logFC and viability heads. Not used by the objective, but built (and in every checkpoint).
+logfc_hidden_dims: [512]
+viability_hidden_dims: [128, 64]
+head_dropout: 0.35
+
+# Gaussian noise on the CCLE context during training (augmentation toward unseen cell lines).
+cell_line_context_noise_std: 0.4

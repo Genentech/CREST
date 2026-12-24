@@ -1,0 +1,12 @@
+# @package _global_
+# Five-split cell-line cross-validation, split S3 of 5:   python -m crest.train +splits=cv5_s3 ...
+# Eligible held-out lines: the five with >=4k gene KOs AND >=1k compounds (A375, A549, MCF7, HT29, PC3);
+# YAPC and every other line always train. Cycle A375->A549->MCF7->HT29->PC3: TEST = 3 consecutive lines,
+# VAL = the next one (compound-rich, so compound validation is non-empty), the last stays in train
+# (here: A549). The CCLE-PCA fit excludes VAL+TEST (crest/train.py::_build_datamodule).
+# Compounds follow the perturbseq_* lists (datamodule.py); compound_* are set to match, for the record.
+data:
+  perturbseq_test_cell_lines: ["MCF7", "HT29", "PC3"]
+  perturbseq_val_cell_lines:  ["A375"]
+  compound_test_cell_lines:   ["MCF7", "HT29", "PC3"]
+  compound_val_cell_lines:    ["A375"]

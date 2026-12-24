@@ -1,0 +1,170 @@
+# LINCS 2020 CRISPR-KO + compound (graded-v2 split): MODZ z-score responses over the 10,174 BING
+# genes, gene knockouts and compounds through one shared trunk, three held-out test cell lines.
+#
+# Data roots. Bulk inputs are written against two roots so a checkout relocates by setting
+# CREST_SHARED_DATA / CREST_CCLE_ROOT (both default under $CREST_ROOT/inputs). Interpolations are
+# relative so this file also resolves when loaded on its own: scalars use ${.shared_data}, list
+# items ${..shared_data}. The run-dir config.yaml (run_experiment.sh) records them resolved.
+
+# The bulk inputs: LINCS h5ads and Morgan fingerprints (crest/data_prep/), and cell_line_context/.
+# Model.csv and the CCLE matrix below are optional: absent, the cell-line context is read from
+# ${shared_data}/cell_line_context (crest/data/cell_line_context.py).
+shared_data: ${oc.env:CREST_SHARED_DATA,${oc.env:CREST_ROOT,CREST_ROOT-is-unset}/inputs}
+# Optional DepMap release (CCLE expression matrix). Its own root, independent of shared_data.
+ccle_root: ${oc.env:CREST_CCLE_ROOT,${oc.env:CREST_ROOT,CREST_ROOT-is-unset}/inputs/ccle}
+
+# --- Genetic CRISPR-KO h5ads (gene-indicator encoder), all 19; split routes them by cell line ---
+perturbseq_paths:
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.A375_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.A549_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.AGS_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.BICR6_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.DANG_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.ES2_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.HCC1806_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.HS944T_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.HT29_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.IPC298_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.KELLY_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.KYSE30_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.LCLC103H_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.MCF7_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.PC3_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.SNGM_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.SNU761_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.U251MG_96h.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020xpr.YAPC_96h.z_score.h5ad"
+
+# --- Compound h5ads (Morgan-fingerprint encoder): 90 DepMap-mappable lines, >=10 compounds ---
+compound_paths:
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.22RV1_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.A204_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.A375_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.A549_24h_10uM.z_score.h5ad"
+  # AGS compound dropped: AGS is a gene-arm val line and its compound set is thin (~109)
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.BC3C_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.BEN_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.BICR6_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.BJAB_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.CAL29_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.CJM_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.COV434_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.ES2_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.G401_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.GI1_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.GP2D_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HA1E_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HCC515_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HCC95_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HCT116_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HEC108_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HEC151_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HEC1A_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HEC251_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HEC265_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HEK293_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HELA_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HEPG2_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HL60_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HT29_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.HUH7_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.IGR37_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.IM95_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.JHH5_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.JHH7_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.JURKAT_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.K562_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.KMS34_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.MCF10A_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.MCF7_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.MDAMB231_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.MDAMB468_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.MELHO_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.MINO_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.MKN45_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.NALM6_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.NCIH1437_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.NCIH1573_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.NCIH1975_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.NCIH2073_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.NCIH2110_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.NCIH2172_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.NCIH508_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.NCIH596_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.NCIH838_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.NCIH841_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.NOMO1_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.OAW28_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.OC316_24h_10uM.z_score.h5ad"
+  # OCILY10 omitted: maps to ACH-001146 which has no CCLE 24Q4 expression profile (unusable by CL encoder)
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.OCILY19_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.OCILY3_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.OVK18_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.OVTOKO_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.PC3_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.RCC10RGB_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.SH4_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.SHSY5Y_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.SKES1_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.SKNSH_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.SNU407_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.T47D_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.TC32_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.THP1_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.TOV112D_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.U251MG_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.U266B1_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.U2OS_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.U937_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.VCAP_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.WI38_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.YAPC_24h_10uM.z_score.h5ad"
+  - "${..shared_data}/lincs/h5ad/LINCS2020cp.YH13_24h_10uM.z_score.h5ad"
+compound_fp_path: "${.shared_data}/lincs/compound_morgan_fp.parquet"
+# Cell-line name -> DepMap ACH id, and CCLE expression
+depmap_model_csv_path: "${.shared_data}/depmap/Model.csv"
+ccle_expression_path: "${.ccle_root}/OmicsExpressionProteinCodingGenesTPMLogp1BatchCorrected.csv"
+
+# AnnData obs columns
+perturb_field: "perturbation"
+control_key: "control"
+cell_line_field: "cell_line"
+
+# Cell-line context: PCA of CCLE expression, fit on lines other than the gene-arm val/test lines.
+ccle_pca_components: 512
+ccle_standardize: false        # per-gene z-score CCLE before PCA (high-var genes don't dominate PCs)
+
+# Split: held-out cell lines. split_seed only matters for a val/test list left unset (then drawn
+# at random with the *_frac below).
+split_seed: 42
+# TEST (both arms): A375 (skin), A549 (lung), MCF7 (breast); each keeps same-lineage lines in train
+# (gene arm: HS944T, LCLC103H, HCC1806). VAL, for early stopping: AGS + IPC298.
+# Compounds are routed through the perturbseq_* lists too (datamodule.py), so the compound arm has
+# the same val/test lines; AGS and IPC298 have no compound profiles, so compound validation is
+# empty. compound_{test,val}_cell_lines below are NOT read (the compound arm's held-out lines come
+# from the perturbseq_* lists); SH4, HCC515 and MDAMB231 are compound TRAIN lines.
+# TRAIN = every other line. Sizes: gene 14 lines / 34,980 rows train, 2 / 5,644 val, 3 / 14,529 test;
+#   compound 78 / 56,949 train, 0 val, 3 / 18,452 test.
+perturbseq_test_cell_lines: ["A375", "A549", "MCF7"]
+perturbseq_val_cell_lines:  ["AGS", "IPC298"]
+compound_test_cell_lines:   ["A375", "A549", "MCF7"]
+compound_val_cell_lines:    ["SH4", "HCC515", "MDAMB231"]
+val_cell_line_frac: 0.2
+test_cell_line_frac: 0.2
+# Training-data scaling study (crest/paper/scaling.py): subsample TRAIN cell lines only; val/test stay fixed.
+train_cell_line_frac: 1.0      # fraction of train lines kept per arm (1.0 = all)
+train_cell_line_seed: null     # subsampling seed; required when subsampling
+train_cell_line_n_gene: null   # explicit per-arm train-line counts; override the fraction when set
+train_cell_line_n_compound: null
+train_cell_line_nested: false  # true: first k of one seeded permutation per arm (nested grid)
+# Context-diversity study (gene-KO arm; crest/data/fixed_n.py): train on the same N perturbations,
+# each observed once, spread evenly over the first L of the training lines with >= min_rows rows. null = off.
+train_gene_fixed_n: null
+train_gene_fixed_lines: null
+train_gene_fixed_min_rows: 4000
+train_gene_fixed_repeats: 1      # r: each of the N perturbations measured in r distinct lines (N*r rows)
+
+# Loaders
+batch_size: 8192
+num_workers: 4
+combined_loader_mode: min_size   # train epoch over both arms ends when the shorter one runs out
